@@ -206,6 +206,7 @@ fn main() {
         InboxView,
         SwipeAction,
         MailSettings,
+        AttachmentStorageSettings,
         MailProfile,
         ProfilesSettings,
         ProfilesSettingsPatch,
