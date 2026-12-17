@@ -27,6 +27,11 @@ Under **Settings → Notifications**:
 - **Flash the tray icon (Windows)**: off by default. When on, the tray icon flashes when new mail arrives while MailX is in the background, and stops once you open the main window. Windows 11 hides tray icons by default; to see the dot and the flashing at a glance, turn MailX on under **Windows Settings → Personalization → Taskbar → Other system tray icons**.
 - **Notification quick actions (Windows)**: **Star**, **Mark read**, and **Archive** are enabled by default; you can also add **Delete** or uncheck any button. Buttons appear only on single new-mail notifications when **Show notification contents** is enabled (and are previewed by **Send test notification** without touching real mail). **Delete** only moves mail to Trash and never deletes permanently.
 
+## Receiving and offline reading
+
+- **Background download (on by default)**: under **Settings → Receiving → Sync and offline**, MailX automatically downloads recent inbox messages — attachments included — to this device after syncing so they are ready to read and open offline. The **background download size limit** defaults to 1 MiB and can be raised to 5 / 10 / 20 MiB; messages above the limit are fetched on demand when opened. The feature can be turned off entirely and applies only to IMAP and Exchange accounts with on-demand body support.
+- **Open attachments directly**: click an attachment's file name or its open button while reading a message and MailX opens it with the system default program (the copy lives in `opened-attachments` inside MailX's own data folder — one stable file per attachment, never touching your download folder). Image attachments keep their in-app lightbox preview; the two do not interfere.
+
 ## Network and proxy
 
 Under **Settings → Network**, you can manage MailX’s default connection mode and see or override routes for email accounts, translation, AI services, and Sync & Backup in one place:
