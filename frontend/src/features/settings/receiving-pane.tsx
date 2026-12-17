@@ -18,6 +18,7 @@ import type { MailxClient } from '@/lib/mailx-client'
 import { mailKeys } from '@/lib/query-client'
 import { InboxViewCards } from '@/features/mail/inbox-view-picker'
 import { SettingsGroup, SettingsLoadError, SettingsPage, SettingsRow, SettingsSaveError, SettingsSegmentedControl } from './settings-layout'
+import { AttachmentStorageSettingsRows } from './attachment-storage-settings'
 import {
   useClearDownloadDirectory,
   usePickDownloadDirectory,
@@ -256,6 +257,7 @@ export function ReceivingPane({ client }: { client: MailxClient }) {
         </SettingsRow>
         <AttachmentDisplayPreview key={attachmentDisplay} mode={attachmentDisplay} />
         <SettingsSaveError update={updateAppearance} fields={['attachmentPosition', 'attachmentDisplay']} />
+        <AttachmentStorageSettingsRows client={client} />
         {supports('downloadDirectory') && (
           <>
             <SettingsRow
