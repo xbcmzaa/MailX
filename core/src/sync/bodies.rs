@@ -111,6 +111,7 @@ struct Token {
     /// with a foreground reader is still running: the reader gets its body
     /// but the commit must not pin it.
     offline_pin: Arc<AtomicBool>,
+    attachment_policy: crate::imap::AttachmentDownloadPolicy,
 }
 
 type OfflineWakeHook = Arc<dyn Fn(&str) + Send + Sync>;
@@ -147,6 +148,7 @@ struct Flights {
     /// Completed one-shot folders whose permanent failures stay visible until
     /// cleared or replaced. Display-only: never treated as queued work.
     offline_one_shot_failures: HashMap<String, HashSet<String>>,
+    attachment_policy: crate::imap::AttachmentDownloadPolicy,
 }
 
 struct IdleBodySession {
@@ -685,6 +687,22 @@ impl BodyManager {
                 interrupt_prefetch(&mut service, &mut flights, &id)?;
             }
         }
+        Ok(changed)
+    }
+
+    pub(crate) fn set_attachment_policy(
+        &self,
+        enabled: bool,
+        max_bytes: u64,
+    ) -> Result<bool, AppError> {
+        let policy = if enabled {
+            crate::imap::AttachmentDownloadPolicy::UpTo(max_bytes)
+        } else {
+            crate::imap::AttachmentDownloadPolicy::Never
+        };
+        let mut flights = self.shared.flights.lock().map_err(|_| internal())?;
+        let changed = flights.attachment_policy != policy;
+        flights.attachment_policy = policy;
         Ok(changed)
     }
 
@@ -1303,6 +1321,7 @@ fn register(
         preserve_ready_cache,
         offline,
         offline_pin: Arc::new(AtomicBool::new(offline)),
+        attachment_policy: flights.attachment_policy,
     };
     let (result, waiter) = watch::channel(None);
     let work_token = token.clone();
@@ -1963,6 +1982,7 @@ async fn fetch_selected(
                     identity.size,
                     identity.has_attachment,
                     force_full,
+                    token.attachment_policy,
                     sink,
                 )
                 .await
